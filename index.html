@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Kode Booking Sarana</title>
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef2f4;color:#16222b;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{width:min(420px,92vw);background:#fff;border:1px solid #d9e2e7;border-radius:16px;padding:22px;text-align:center}
+  h1{font-size:18px;margin:0 0 6px;text-wrap:balance}
+  p{margin:0 0 14px;color:#566672}
+  form{display:flex;gap:8px}
+  input{flex:1;min-width:0;min-height:48px;border:1px solid #b9c7cf;border-radius:10px;padding:0 12px;font:700 20px ui-monospace,Consolas,monospace;letter-spacing:4px;text-transform:uppercase;text-align:center}
+  button{min-height:48px;border:0;border-radius:10px;padding:0 16px;background:#0b2230;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+  input:focus-visible,button:focus-visible{outline:3px solid #0f8aa6;outline-offset:2px}
+  #galat{color:#a3383e;min-height:1.5em;margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kode Booking Sarana</h1>
+  <p id="ket">Membuka halaman kode booking&hellip;</p>
+  <form id="f" hidden>
+    <input id="k" name="k" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode booking 5 karakter" placeholder="KODE">
+    <button type="submit">Buka</button>
+  </form>
+  <p id="galat" role="alert"></p>
+  <noscript><p>Aktifkan JavaScript di browser untuk membuka halaman kode booking.</p></noscript>
+</main>
+<script>
+/* Halaman pengalih saja: tidak menyimpan dan tidak mengirim data apa pun. Kode diambil dari alamat (…/kb/?M4XT9 atau …/kb/#M4XT9). */
+(function(){
+  var TUJUAN = 'https://script.google.com/macros/s/AKfycbw6Nk6tM1Hr5rzfV3VE_L1yQESuPtuaXTWrECpx4wTePurPrCALicDqA32tYGuHAEng/exec?kb=';
+  var POLA = /^[2-9A-HJ-NP-Z]{5}$/;
+  function bersih(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
+  var mentah = (location.search || '').replace(/^\?/, '').split('&')[0].replace(/^(kb|k)=/i, '') || (location.hash || '').replace(/^#/, '');
+  var kode = bersih(decodeURIComponent(mentah));
+  if (POLA.test(kode)) { location.replace(TUJUAN + kode); return; }
+  document.getElementById('ket').textContent = kode ? 'Kode di tautan ini tidak dikenali. Ketik kode booking 5 karakter dari pesan WhatsApp.' : 'Ketik kode booking 5 karakter dari pesan WhatsApp.';
+  var f = document.getElementById('f'); f.hidden = false;
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var k = bersih(document.getElementById('k').value);
+    if (!POLA.test(k)) { document.getElementById('galat').textContent = 'Kode terdiri dari 5 huruf/angka (tanpa 0, 1, O, I).'; return; }
+    location.href = TUJUAN + k;
+  });
+})();
+</script>
+</body>
+</html>
