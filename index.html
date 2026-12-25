@@ -8,6 +8,7 @@
 <title>Kode Booking Sarana</title>
 <style>
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html{color-scheme:light}
   body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef2f4;color:#16222b;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   main{width:min(420px,92vw);background:#fff;border:1px solid #d9e2e7;border-radius:16px;padding:22px;text-align:center}
@@ -18,12 +19,20 @@
   button{min-height:48px;border:0;border-radius:10px;padding:0 16px;background:#0b2230;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
   input:focus-visible,button:focus-visible{outline:3px solid #0f8aa6;outline-offset:2px}
   #galat{color:#a3383e;min-height:1.5em;margin:10px 0 0}
+  #galat:empty{display:none}
+  .putar{width:34px;height:34px;margin:4px auto 12px;border:3px solid #d9e2e7;border-top-color:#0f8aa6;border-radius:50%;animation:putar .8s linear infinite}
+  @keyframes putar{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.putar{animation-duration:2.4s}}
+  #lambat{font-size:14px;margin:0}
+  #lambat a{color:#0f8aa6;font-weight:600}
 </style>
 </head>
 <body>
 <main>
   <h1>Kode Booking Sarana</h1>
-  <p id="ket">Membuka halaman kode booking&hellip;</p>
+  <div class="putar" id="putar" aria-hidden="true"></div>
+  <p id="ket">Membuka halaman kode booking&hellip;<br>Mohon tunggu beberapa detik.</p>
+  <p id="lambat" hidden>Belum terbuka? <a id="lambatA" href="#">Ketuk di sini</a></p>
   <form id="f" hidden>
     <input id="k" name="k" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode booking 5 karakter" placeholder="KODE">
     <button type="submit">Buka</button>
@@ -39,7 +48,13 @@
   function bersih(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
   var mentah = (location.search || '').replace(/^\?/, '').split('&')[0].replace(/^(kb|k)=/i, '') || (location.hash || '').replace(/^#/, '');
   var kode = bersih(decodeURIComponent(mentah));
-  if (POLA.test(kode)) { location.replace(TUJUAN + kode); return; }
+  if (POLA.test(kode)) {
+    location.replace(TUJUAN + kode);
+    /* Apps Script butuh beberapa detik; bila masih di sini setelah 10 dtk, beri tautan cadangan */
+    setTimeout(function(){ var a = document.getElementById('lambatA'); a.href = TUJUAN + kode; document.getElementById('lambat').hidden = false; }, 10000);
+    return;
+  }
+  document.getElementById('putar').hidden = true;
   document.getElementById('ket').textContent = kode ? 'Kode di tautan ini tidak dikenali. Ketik kode booking 5 karakter dari pesan WhatsApp.' : 'Ketik kode booking 5 karakter dari pesan WhatsApp.';
   var f = document.getElementById('f'); f.hidden = false;
   f.addEventListener('submit', function(e){
